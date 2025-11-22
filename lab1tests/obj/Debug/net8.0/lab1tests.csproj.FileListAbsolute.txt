@@ -1,0 +1,6 @@
+/home/vlad/webrep/web/lab1tests/bin/Debug/net8.0/CoverletSourceRootsMapping_lab1tests
+/home/vlad/webrep/web/lab1tests/obj/Debug/net8.0/lab1tests.csproj.AssemblyReference.cache
+/home/vlad/webrep/web/lab1tests/obj/Debug/net8.0/lab1tests.GeneratedMSBuildEditorConfig.editorconfig
+/home/vlad/webrep/web/lab1tests/obj/Debug/net8.0/lab1tests.AssemblyInfoInputs.cache
+/home/vlad/webrep/web/lab1tests/obj/Debug/net8.0/lab1tests.AssemblyInfo.cs
+/home/vlad/webrep/web/lab1tests/obj/Debug/net8.0/lab1tests.csproj.CoreCompileInputs.cache

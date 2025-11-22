@@ -1,0 +1,14 @@
+/home/vlad/webrep/web/lab1/bin/Debug/net8.0/lab1
+/home/vlad/webrep/web/lab1/bin/Debug/net8.0/lab1.deps.json
+/home/vlad/webrep/web/lab1/bin/Debug/net8.0/lab1.runtimeconfig.json
+/home/vlad/webrep/web/lab1/bin/Debug/net8.0/lab1.dll
+/home/vlad/webrep/web/lab1/bin/Debug/net8.0/lab1.pdb
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/lab1.GeneratedMSBuildEditorConfig.editorconfig
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/lab1.AssemblyInfoInputs.cache
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/lab1.AssemblyInfo.cs
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/lab1.csproj.CoreCompileInputs.cache
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/lab1.dll
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/refint/lab1.dll
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/lab1.pdb
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/lab1.genruntimeconfig.cache
+/home/vlad/webrep/web/lab1/obj/Debug/net8.0/ref/lab1.dll
