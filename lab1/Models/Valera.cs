@@ -18,11 +18,11 @@ namespace lab1.models
         }
         public Valera(int health, int mana, int joy, int fatigue, int cash)
         {
-            _health = health;
-            _mana = mana;
-            _joy = joy;
-            _fatigue = fatigue;
-            _cash = cash;
+            this.Health = health;
+            this.Mana = mana;
+            this.Joy = joy;
+            this.Fatigue = fatigue;
+            this.Cash = cash;
 
         }
         public int Health
