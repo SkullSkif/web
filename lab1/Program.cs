@@ -17,6 +17,19 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+// 👇 ДОБАВЛЯЕМ CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:3000") // Разрешаем фронтенд
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials(); // Разрешаем куки и авторизацию
+        });
+});
+
 // Настройка базы данных (используем SQLite для простоты)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite("Data Source=valera.db"));
@@ -37,7 +50,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// 👇 ВАЖНЫЙ ПОРЯДОК: CORS должен быть до HttpsRedirection и Authorization
+app.UseCors("AllowReactApp");
+
+// app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 
@@ -48,7 +64,5 @@ using (var scope = app.Services.CreateScope())
     dbContext.Database.EnsureCreated();
     DbInitializer.Initialize(dbContext);
 }
-
-
 
 app.Run();

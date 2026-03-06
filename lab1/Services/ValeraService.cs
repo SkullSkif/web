@@ -155,6 +155,23 @@ namespace lab1.Services
             }
         }
 
+        public async Task<ValeraDto> ResetValeraAsync(int id)
+            {
+                var valera = await _context.Valeras.FindAsync(id);
+                if (valera == null)
+                    return null;
+
+                // Сброс к начальным значениям
+                valera.Health = 100;
+                valera.Mana = 0;
+                valera.Joy = 0;
+                valera.Fatigue = 0;
+                valera.Cash = 0;
+
+                await _context.SaveChangesAsync();
+                return MapToDto(valera);
+            }
+
         private static ValeraDto MapToDto(Valera valera)
         {
             return new ValeraDto

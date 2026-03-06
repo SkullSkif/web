@@ -115,16 +115,7 @@ namespace lab1.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ValeraDto>> ResetValera(int id)
         {
-            var updateDto = new UpdateValeraDto
-            {
-                Health = 100,
-                Mana = 0,
-                Joy = 0,
-                Fatigue = 0,
-                Cash = 0
-            };
-
-            var valera = await _valeraService.UpdateValeraAsync(id, updateDto);
+            var valera = await _valeraService.ResetValeraAsync(id);  // 👈 Используем новый метод
             if (valera == null)
                 return NotFound($"Валера с ID {id} не найден");
 

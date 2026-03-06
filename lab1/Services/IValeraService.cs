@@ -11,5 +11,6 @@ namespace lab1.Services
         Task<ValeraDto> UpdateValeraAsync(int id, UpdateValeraDto updateDto);
         Task<bool> DeleteValeraAsync(int id);
         Task<ActionResultDto> PerformActionAsync(int id, string action);
+        Task<ValeraDto> ResetValeraAsync(int id);  
     }
 }
