@@ -58,15 +58,20 @@ const valeraApi = {
     },
 
     // Выполнить действие
-    performAction: async (id, action) => {
-        try {
-            const response = await axios.post(`${API_BASE_URL}/Valera/${id}/action/${action}`);
-            return response.data;
-        } catch (error) {
-            console.error(`Ошибка при выполнении действия ${action}:`, error);
-            throw error;
-        }
-    },
+performAction: async (id, action) => {
+    try {
+        // Уберите лишние слеши в URL
+        const url = `${API_BASE_URL}/Valera/${id}/action/${action}`;
+        console.log('URL:', url);
+        
+        const response = await axios.post(url);
+        console.log('Ответ:', response.data);
+        return response.data;
+    } catch (error) {
+        console.error('Ошибка:', error);
+        throw error;
+    }
+},
 
     // Сбросить параметры
     reset: async (id) => {

@@ -30,18 +30,58 @@ const ValeraStats = () => {
         loadValera();
     }, [id]);
 
-    const handleAction = async (action) => {
-        if (!valera) return;
+const handleAction = async (action) => {
+    if (!valera) {
+        console.log('Нет данных о Валере');
+        return;
+    }
 
-        try {
-            const result = await valeraApi.performAction(valera.id, action);
-            setActionMessage(result.message);
-            setValera(result.valera); // Обновляем данные Валеры
-        } catch (err) {
-            setActionMessage('Ошибка при выполнении действия');
-            console.error(err);
+    console.log(`🎮 Нажата кнопка: ${action} для Валеры ID: ${valera.id}`);
+    
+    try {
+        setActionMessage('Выполняется действие...');
+        console.log('Отправляем запрос...');
+        
+        const result = await valeraApi.performAction(valera.id, action);
+        
+        console.log('Запрос выполнен успешно!');
+        console.log('Результат:', result);
+        
+        if (result && result.valera) {
+            console.log('Обновляем данные Валеры:', result.valera);
+            setValera(result.valera);
+            setActionMessage(result.message || 'Действие выполнено');
+        } else {
+            console.warn('В ответе нет данных Валеры:', result);
+            // Если нет данных в ответе, загружаем заново
+            await loadValera();
+            setActionMessage('Действие выполнено');
         }
-    };
+    } catch (err) {
+        console.error('❌ Ошибка в handleAction:', err);
+        
+        let errorMessage = 'Ошибка при выполнении действия';
+        if (err.response) {
+            if (err.response.status === 404) {
+                errorMessage = 'Валера не найден';
+            } else if (err.response.status === 500) {
+                errorMessage = 'Ошибка на сервере';
+            } else {
+                errorMessage = err.response.data?.message || `Ошибка ${err.response.status}`;
+            }
+        } else if (err.request) {
+            errorMessage = 'Сервер не отвечает. Проверьте соединение.';
+        } else {
+            errorMessage = err.message;
+        }
+        
+        setActionMessage(`❌ ${errorMessage}`);
+        
+        // Пробуем перезагрузить данные
+        console.log('Пробуем перезагрузить данные...');
+        await loadValera();
+    }
+};
 
     const handleReset = async () => {
         if (!valera) return;

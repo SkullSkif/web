@@ -90,22 +90,33 @@ namespace lab1.Controllers
             return NoContent();
         }
 
-        /// <summary>
-        /// Выполнить действие над Валерой
-        /// </summary>
-        /// <param name="id">ID Валеры</param>
-        /// <param name="action">Действие: work, grass, drinkandwatch, bar, marg, sing, sleep</param>
-        [HttpPost("{id}/action/{action}")]
-        [ProducesResponseType(typeof(ActionResultDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ActionResultDto>> PerformAction(int id, string action)
-        {
-            var result = await _valeraService.PerformActionAsync(id, action);
-            if (result.Valera == null)
-                return NotFound($"Валера с ID {id} не найден");
+/// <summary>
+/// Выполнить действие над Валерой
+/// </summary>
+/// <param name="id">ID Валеры</param>
+/// <param name="actionName">Действие: work, grass, drinkandwatch, bar, marg, sing, sleep</param>
+[HttpPost("{id}/action/{actionName}")]
+public async Task<ActionResult<ActionResultDto>> PerformAction(int id, string actionName)
+{
+    Console.WriteLine($"✅ ПОЛУЧЕН ЗАПРОС: id={id}, action={actionName}");
+    
+    var result = await _valeraService.PerformActionAsync(id, actionName);
+    if (result.Valera == null)
+    {
+        Console.WriteLine($"❌ Валера с ID {id} не найден");
+        return NotFound($"Валера с ID {id} не найден");
+    }
 
-            return Ok(result);
-        }
+    Console.WriteLine($"✅ Действие выполнено: {result.Message}");
+    return Ok(result);
+}
+
+[HttpPost("test/{id}/{action}")]
+public async Task<ActionResult<ActionResultDto>> TestAction(int id, string action)
+{
+    Console.WriteLine($"🧪 ТЕСТОВЫЙ ЗАПРОС: id={id}, action={action}");
+    return await PerformAction(id, action);
+}
 
         /// <summary>
         /// Сбросить параметры Валеры до начальных

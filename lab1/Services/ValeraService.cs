@@ -70,90 +70,118 @@ namespace lab1.Services
             return true;
         }
 
-        public async Task<ActionResultDto> PerformActionAsync(int id, string action)
+public async Task<ActionResultDto> PerformActionAsync(int id, string action)
+{
+    Console.WriteLine($"========== ВЫЗОВ PerformActionAsync ==========");
+    Console.WriteLine($"ID: {id}, Action: {action}");
+    Console.WriteLine($"Время: {DateTime.Now}");
+    
+    var valera = await _context.Valeras.FindAsync(id);
+    if (valera == null)
+    {
+        Console.WriteLine($"Валера с ID {id} не найден!");
+        return new ActionResultDto
         {
-            var valera = await _context.Valeras.FindAsync(id);
-            if (valera == null)
-            {
-                return new ActionResultDto
-                {
-                    Success = false,
-                    Message = "Валера не найден",
-                    Valera = null
-                };
-            }
+            Success = false,
+            Message = "Валера не найден",
+            Valera = null
+        };
+    }
 
-            string message = "";
-            bool success = true;
+    Console.WriteLine($"Валера найден: Health={valera.Health}, Mana={valera.Mana}, Joy={valera.Joy}, Fatigue={valera.Fatigue}, Cash={valera.Cash}");
+    
+    string message = "";
+    bool success = true;
 
-            try
-            {
-                switch (action.ToLower())
-                {
-                    case "work":
-                    case "gotowork":
-                        success = valera.GoToWork();
-                        message = success ? "Валера сходил на работу" : "Валера не может пойти на работу (алкоголь >= 50 или усталость >= 10)";
-                        break;
+    try
+    {
+        switch (action.ToLower())
+        {
+            case "work":
+            case "gotowork":
+                Console.WriteLine("Выполняется действие: GoToWork()");
+                Console.WriteLine($"Условия: Mana={valera.Mana} (<50), Fatigue={valera.Fatigue} (<10)");
+                success = valera.GoToWork();
+                Console.WriteLine($"Результат GoToWork: {success}");
+                message = success ? "Валера сходил на работу" : "Валера не может пойти на работу";
+                break;
 
-                    case "grass":
-                    case "touchgrass":
-                        valera.TouchGrass();
-                        message = "Валера созерцал природу";
-                        break;
+            case "grass":
+            case "touchgrass":
+                Console.WriteLine("Выполняется действие: TouchGrass()");
+                valera.TouchGrass();
+                message = "Валера созерцал природу";
+                break;
 
-                    case "drinkandwatch":
-                        valera.DrinkAndWatch();
-                        message = "Валера пил вино и смотрел сериал";
-                        break;
+            case "drinkandwatch":
+                Console.WriteLine("Выполняется действие: DrinkAndWatch()");
+                valera.DrinkAndWatch();
+                message = "Валера пил вино и смотрел сериал";
+                break;
 
-                    case "bar":
-                    case "gotobar":
-                        valera.GoToBar();
-                        message = "Валера сходил в бар";
-                        break;
+            case "bar":
+            case "gotobar":
+                Console.WriteLine("Выполняется действие: GoToBar()");
+                valera.GoToBar();
+                message = "Валера сходил в бар";
+                break;
 
-                    case "marg":
-                    case "drinkwithmarg":
-                        valera.DrinkWithMarg();
-                        message = "Валера выпил с маргинальными личностями";
-                        break;
+            case "marg":
+            case "drinkwithmarg":
+                Console.WriteLine("Выполняется действие: DrinkWithMarg()");
+                valera.DrinkWithMarg();
+                message = "Валера выпил с маргиналами";
+                break;
 
-                    case "sing":
-                        valera.Sing();
-                        message = "Валера пел в метро";
-                        break;
+            case "sing":
+                Console.WriteLine("Выполняется действие: Sing()");
+                valera.Sing();
+                message = "Валера пел в метро";
+                break;
 
-                    case "sleep":
-                        valera.Sleep();
-                        message = "Валера поспал";
-                        break;
+            case "sleep":
+                Console.WriteLine("Выполняется действие: Sleep()");
+                valera.Sleep();
+                message = "Валера поспал";
+                break;
 
-                    default:
-                        success = false;
-                        message = "Неизвестное действие";
-                        break;
-                }
-
-                await _context.SaveChangesAsync();
-
-                return new ActionResultDto
-                {
-                    Success = success,
-                    Message = message,
-                    Valera = MapToDto(valera)
-                };
-            }
-            catch (Exception ex)
-            {
-                return new ActionResultDto
-                {
-                    Success = false,
-                    Message = $"Ошибка: {ex.Message}",
-                    Valera = MapToDto(valera)
-                };
-            }
+            default:
+                success = false;
+                message = "Неизвестное действие";
+                Console.WriteLine($"Неизвестное действие: {action}");
+                break;
         }
+
+        Console.WriteLine($"После действия: Health={valera.Health}, Mana={valera.Mana}, Joy={valera.Joy}, Fatigue={valera.Fatigue}, Cash={valera.Cash}");
+        
+        await _context.SaveChangesAsync();
+        Console.WriteLine("Изменения сохранены в БД");
+
+        var result = new ActionResultDto
+        {
+            Success = success,
+            Message = message,
+            Valera = MapToDto(valera)
+        };
+        
+        Console.WriteLine($"Возвращаем результат: Success={result.Success}, Message={result.Message}");
+        Console.WriteLine($"========== КОНЕЦ PerformActionAsync ==========");
+        
+        return result;
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"!!! ОШИБКА: {ex.Message}");
+        Console.WriteLine($"StackTrace: {ex.StackTrace}");
+        
+        return new ActionResultDto
+        {
+            Success = false,
+            Message = $"Ошибка: {ex.Message}",
+            Valera = MapToDto(valera)
+        };
+    }
+}
 
         public async Task<ValeraDto> ResetValeraAsync(int id)
             {

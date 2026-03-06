@@ -34,7 +34,7 @@
             Выполнить действие над Валерой
             </summary>
             <param name="id">ID Валеры</param>
-            <param name="action">Действие: work, grass, drinkandwatch, bar, marg, sing, sleep</param>
+            <param name="actionName">Действие: work, grass, drinkandwatch, bar, marg, sing, sleep</param>
         </member>
         <member name="M:lab1.Controllers.ValeraController.ResetValera(System.Int32)">
             <summary>
