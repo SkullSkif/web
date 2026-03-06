@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>lab1</name>
+    </assembly>
+    <members>
+        <member name="M:lab1.Controllers.ValeraController.GetAllValeras">
+            <summary>
+            Получить всех Валер
+            </summary>
+        </member>
+        <member name="M:lab1.Controllers.ValeraController.GetValeraById(System.Int32)">
+            <summary>
+            Получить Валеру по ID
+            </summary>
+        </member>
+        <member name="M:lab1.Controllers.ValeraController.CreateValera(lab1.DTOs.CreateValeraDto)">
+            <summary>
+            Создать нового Валеру
+            </summary>
+        </member>
+        <member name="M:lab1.Controllers.ValeraController.UpdateValera(System.Int32,lab1.DTOs.UpdateValeraDto)">
+            <summary>
+            Обновить параметры Валеры
+            </summary>
+        </member>
+        <member name="M:lab1.Controllers.ValeraController.DeleteValera(System.Int32)">
+            <summary>
+            Удалить Валеру
+            </summary>
+        </member>
+        <member name="M:lab1.Controllers.ValeraController.PerformAction(System.Int32,System.String)">
+            <summary>
+            Выполнить действие над Валерой
+            </summary>
+            <param name="id">ID Валеры</param>
+            <param name="action">Действие: work, grass, drinkandwatch, bar, marg, sing, sleep</param>
+        </member>
+        <member name="M:lab1.Controllers.ValeraController.ResetValera(System.Int32)">
+            <summary>
+            Сбросить параметры Валеры до начальных
+            </summary>
+        </member>
+        <member name="T:lab1.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:lab1.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:lab1.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:lab1.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

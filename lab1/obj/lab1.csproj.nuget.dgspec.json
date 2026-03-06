@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/home/vlad/webrep/web/lab1/lab1.csproj": {}
+    "/home/vlad/weblabs/web/lab1/lab1.csproj": {}
   },
   "projects": {
-    "/home/vlad/webrep/web/lab1/lab1.csproj": {
+    "/home/vlad/weblabs/web/lab1/lab1.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/vlad/webrep/web/lab1/lab1.csproj",
+        "projectUniqueName": "/home/vlad/weblabs/web/lab1/lab1.csproj",
         "projectName": "lab1",
-        "projectPath": "/home/vlad/webrep/web/lab1/lab1.csproj",
+        "projectPath": "/home/vlad/weblabs/web/lab1/lab1.csproj",
         "packagesPath": "/home/vlad/.nuget/packages/",
-        "outputPath": "/home/vlad/webrep/web/lab1/obj/",
+        "outputPath": "/home/vlad/weblabs/web/lab1/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/vlad/.nuget/NuGet/NuGet.Config"
@@ -42,6 +42,20 @@
               "target": "Package",
               "version": "[8.0.21, )"
             },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[8.0.21, )"
+            },
+            "Microsoft.EntityFrameworkCore.Sqlite": {
+              "target": "Package",
+              "version": "[8.0.21, )"
+            },
+            "Microsoft.EntityFrameworkCore.Tools": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.21, )"
+            },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
               "version": "[6.6.2, )"
@@ -66,7 +80,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.121/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.122/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

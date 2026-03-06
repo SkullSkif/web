@@ -1,7 +1,12 @@
-namespace lab1.models
+using System.ComponentModel.DataAnnotations;
+
+namespace lab1.Models
 {
     public class Valera
     {
+        [Key]
+        public int Id { get; set; }
+        
         private int _health;
         private int _mana;
         private int _joy;
@@ -16,6 +21,7 @@ namespace lab1.models
             _fatigue = 0;
             _cash = 0;
         }
+        
         public Valera(int health, int mana, int joy, int fatigue, int cash)
         {
             this.Health = health;
@@ -23,12 +29,12 @@ namespace lab1.models
             this.Joy = joy;
             this.Fatigue = fatigue;
             this.Cash = cash;
-
         }
+
         public int Health
         {
             get { return _health; }
-            private set
+            set
             {
                 if (value >= 0 && value <= 100)
                 {
@@ -44,10 +50,11 @@ namespace lab1.models
                 }
             }
         }
+        
         public int Mana
         {
             get { return _mana; }
-            private set
+            set
             {
                 if (value >= 0 && value <= 100)
                 {
@@ -63,10 +70,11 @@ namespace lab1.models
                 }
             }
         }
+        
         public int Joy
         {
             get { return _joy; }
-            private set
+            set
             {
                 if (value >= -10 && value <= 10)
                 {
@@ -82,10 +90,11 @@ namespace lab1.models
                 }
             }
         }
+        
         public int Fatigue
         {
             get { return _fatigue; }
-            private set
+            set
             {
                 if (value >= 0 && value <= 100)
                 {
@@ -101,10 +110,11 @@ namespace lab1.models
                 }
             }
         }
+        
         public int Cash
         {
             get { return _cash; }
-            private set
+            set
             {
                 if (value >= 0)
                 {
@@ -129,28 +139,32 @@ namespace lab1.models
             }
             return false;
         }
+        
         public void TouchGrass()
         {
-            Joy++;
+            Joy += 1;
             Mana -= 10;
             Fatigue += 10;
         }
+        
         public void DrinkAndWatch()
         {
-            Joy--;
+            Joy -= 1;
             Mana += 30;
             Fatigue += 10;
             Health -= 5;
             Cash -= 20;
         }
+        
         public void GoToBar()
         {
-            Joy++;
-            Mana += 30;
-            Fatigue +=10;
-            Health -= 5;
-            Cash -= 20;
+            Joy += 1;
+            Mana += 60;
+            Fatigue += 40;
+            Health -= 10;
+            Cash -= 100;
         }
+        
         public void DrinkWithMarg()
         {
             Joy += 5;
@@ -159,21 +173,29 @@ namespace lab1.models
             Fatigue += 80;
             Cash -= 150;
         }
+        
         public void Sing()
         {
-            Joy++;
+            Joy += 1;
             Mana += 10;
-            if(_mana>40 && _mana<70)
+            
+            int originalMana = _mana - 10; 
+            
+            if (originalMana > 40 && originalMana < 70)
                 Cash += 50;
+                
             Cash += 10;
             Fatigue += 20;
         }
+        
         public void Sleep()
         {
-            if(_mana<30)
-                Health -= 90;
-            if(_mana>70)
+            if (_mana < 30)
+                Health += 90;
+                
+            if (_mana > 70)
                 Joy -= 3;
+                
             Mana -= 50;
             Fatigue -= 70;
         }
