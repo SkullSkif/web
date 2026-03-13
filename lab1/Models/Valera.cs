@@ -199,5 +199,8 @@ namespace lab1.Models
             Mana -= 50;
             Fatigue -= 70;
         }
+public int? UserId { get; set; }
+public User? User { get; set; }
     }
+    
 }

@@ -41,6 +41,10 @@
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/lab1.pdb
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/lab1.xml
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Humanizer.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.AspNetCore.Cryptography.Internal.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.AspNetCore.Cryptography.KeyDerivation.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.AspNetCore.OpenApi.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Bcl.AsyncInterfaces.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.CodeAnalysis.dll
@@ -57,9 +61,17 @@
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.DependencyInjection.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.DependencyModel.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.Identity.Core.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.Identity.Stores.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.Logging.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.Logging.Abstractions.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.Extensions.Options.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.IdentityModel.Abstractions.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.IdentityModel.JsonWebTokens.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.IdentityModel.Logging.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.IdentityModel.Tokens.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Microsoft.OpenApi.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/Mono.TextTemplating.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/SQLitePCLRaw.batteries_v2.dll
@@ -74,6 +86,7 @@
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/System.Composition.Hosting.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/System.Composition.Runtime.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/System.Composition.TypedParts.dll
+/home/vlad/weblabs/web/lab1/bin/Debug/net8.0/System.IdentityModel.Tokens.Jwt.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/cs/Microsoft.CodeAnalysis.resources.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/de/Microsoft.CodeAnalysis.resources.dll
 /home/vlad/weblabs/web/lab1/bin/Debug/net8.0/es/Microsoft.CodeAnalysis.resources.dll
