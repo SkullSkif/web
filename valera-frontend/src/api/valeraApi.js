@@ -2,86 +2,78 @@ import axios from 'axios';
 
 const API_BASE_URL = 'http://localhost:5194/api';
 
-const valeraApi = {
-    // Получить всех Валер
-    getAll: async () => {
-        try {
-            const response = await axios.get(`${API_BASE_URL}/Valera`);
-            return response.data;
-        } catch (error) {
-            console.error('Ошибка при получении списка:', error);
-            throw error;
-        }
-    },
+// Создаем экземпляр axios с перехватчиками
+const apiClient = axios.create({
+    baseURL: API_BASE_URL
+});
 
-    // Получить Валеру по ID
-    getById: async (id) => {
-        try {
-            const response = await axios.get(`${API_BASE_URL}/Valera/${id}`);
-            return response.data;
-        } catch (error) {
-            console.error(`Ошибка при получении Валеры ${id}:`, error);
-            throw error;
+// Добавляем токен к каждому запросу
+apiClient.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem('token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
         }
+        return config;
     },
-
-    // Создать нового Валеру
-    create: async (data) => {
-        try {
-            const response = await axios.post(`${API_BASE_URL}/Valera`, data);
-            return response.data;
-        } catch (error) {
-            console.error('Ошибка при создании:', error);
-            throw error;
-        }
-    },
-
-    // Обновить Валеру
-    update: async (id, data) => {
-        try {
-            const response = await axios.put(`${API_BASE_URL}/Valera/${id}`, data);
-            return response.data;
-        } catch (error) {
-            console.error(`Ошибка при обновлении Валеры ${id}:`, error);
-            throw error;
-        }
-    },
-
-    // Удалить Валеру
-    delete: async (id) => {
-        try {
-            await axios.delete(`${API_BASE_URL}/Valera/${id}`);
-        } catch (error) {
-            console.error(`Ошибка при удалении Валеры ${id}:`, error);
-            throw error;
-        }
-    },
-
-    // Выполнить действие
-performAction: async (id, action) => {
-    try {
-        // Уберите лишние слеши в URL
-        const url = `${API_BASE_URL}/Valera/${id}/action/${action}`;
-        console.log('URL:', url);
-        
-        const response = await axios.post(url);
-        console.log('Ответ:', response.data);
-        return response.data;
-    } catch (error) {
-        console.error('Ошибка:', error);
-        throw error;
+    (error) => {
+        return Promise.reject(error);
     }
-},
+);
 
-    // Сбросить параметры
-    reset: async (id) => {
-        try {
-            const response = await axios.post(`${API_BASE_URL}/Valera/${id}/reset`);
-            return response.data;
-        } catch (error) {
-            console.error(`Ошибка при сбросе Валеры ${id}:`, error);
-            throw error;
+// Обрабатываем ошибки ответов
+apiClient.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            // Неавторизован - очищаем токен и перенаправляем на логин
+            localStorage.removeItem('token');
+            window.location.href = '/login';
         }
+        return Promise.reject(error);
+    }
+);
+
+const valeraApi = {
+    // Для администратора - все Валеры
+    getAll: async () => {
+        const response = await apiClient.get('/Valera');
+        return response.data;
+    },
+
+    // Для обычного пользователя - только свои Валеры
+    getMyValeras: async () => {
+        const response = await apiClient.get('/Valera/my');
+        return response.data;
+    },
+
+    getById: async (id) => {
+        const response = await apiClient.get(`/Valera/${id}`);
+        return response.data;
+    },
+
+    create: async (data) => {
+        const response = await apiClient.post('/Valera', data);
+        return response.data;
+    },
+
+    update: async (id, data) => {
+        const response = await apiClient.put(`/Valera/${id}`, data);
+        return response.data;
+    },
+
+    delete: async (id) => {
+        await apiClient.delete(`/Valera/${id}`);
+    },
+
+    performAction: async (id, action) => {
+        const response = await apiClient.post(`/Valera/${id}/action/${action}`);
+        return response.data;
+    },
+
+    reset: async (id) => {
+        const response = await apiClient.post(`/Valera/${id}/reset`);
+        return response.data;
     }
 };
 

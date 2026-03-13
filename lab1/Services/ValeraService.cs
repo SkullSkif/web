@@ -33,7 +33,7 @@ namespace lab1.Services
                 .ToListAsync();
         }
 
-        public async Task<ValeraDto> GetValeraByIdAsync(int id, int userId, bool isAdmin)
+        public async Task<ValeraDto?> GetValeraByIdAsync(int id, int userId, bool isAdmin)
         {
             var valera = await _context.Valeras
                 .Include(v => v.User)
@@ -68,7 +68,7 @@ namespace lab1.Services
             return MapToDto(valera);
         }
 
-        public async Task<ValeraDto> UpdateValeraAsync(int id, UpdateValeraDto updateDto, int userId, bool isAdmin)
+        public async Task<ValeraDto?> UpdateValeraAsync(int id, UpdateValeraDto updateDto, int userId, bool isAdmin)
         {
             var valera = await _context.Valeras.FindAsync(id);
             if (valera == null)
@@ -135,12 +135,10 @@ namespace lab1.Services
                 switch (action.ToLower())
                 {
                     case "work":
-                    case "gotowork":
                         success = valera.GoToWork();
                         message = success ? "Валера сходил на работу" : "Валера не может пойти на работу";
                         break;
                     case "grass":
-                    case "touchgrass":
                         valera.TouchGrass();
                         message = "Валера созерцал природу";
                         break;
@@ -149,12 +147,10 @@ namespace lab1.Services
                         message = "Валера пил вино и смотрел сериал";
                         break;
                     case "bar":
-                    case "gotobar":
                         valera.GoToBar();
                         message = "Валера сходил в бар";
                         break;
                     case "marg":
-                    case "drinkwithmarg":
                         valera.DrinkWithMarg();
                         message = "Валера выпил с маргиналами";
                         break;
@@ -192,7 +188,7 @@ namespace lab1.Services
             }
         }
 
-        public async Task<ValeraDto> ResetValeraAsync(int id, int userId, bool isAdmin)
+        public async Task<ValeraDto?> ResetValeraAsync(int id, int userId, bool isAdmin)
         {
             var valera = await _context.Valeras.FindAsync(id);
             if (valera == null)

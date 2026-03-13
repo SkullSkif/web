@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react'; // 👈 Добавьте useCallback
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import valeraApi from '../api/valeraApi';
 import CreateValeraForm from './CreateValeraForm';
 import './ValeraList.css';
 
-const ValeraList = () => {
+const ValeraList = ({ adminView = false }) => {
     const [valeras, setValeras] = useState([]);
     const [filteredValeras, setFilteredValeras] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
@@ -13,33 +14,42 @@ const ValeraList = () => {
     const [error, setError] = useState(null);
 
     const navigate = useNavigate();
+    const { isAdmin } = useAuth();
 
-    // Загрузка списка Валер
-    const loadValeras = async () => {
+    const loadValeras = useCallback(async () => {
         try {
             setLoading(true);
-            const data = await valeraApi.getAll();
-            // Добавляем имена для демонстрации (в реальности имена должны быть в БД)
-            const valerasWithNames = data.map((v, index) => ({
+            let data;
+            
+            if (adminView && isAdmin) {
+                // Админ видит всех Валер
+                data = await valeraApi.getAll();
+            } else {
+                // Обычный пользователь видит только своих
+                data = await valeraApi.getMyValeras();
+            }
+            
+            // Добавляем имена для отображения
+            const valerasWithNames = data.map(v => ({
                 ...v,
-                name: `Валера ${v.id}`
+                name: v.userName ? `${v.userName}'s Valera` : `Валера ${v.id}`
             }));
+            
             setValeras(valerasWithNames);
             setFilteredValeras(valerasWithNames);
             setError(null);
         } catch (err) {
+            console.error('Ошибка при загрузке:', err);
             setError('Ошибка при загрузке списка Валер');
-            console.error(err);
         } finally {
             setLoading(false);
         }
-    };
+    }, [adminView, isAdmin]);
 
     useEffect(() => {
         loadValeras();
-    }, []);
+    }, [loadValeras]);
 
-    // Фильтрация при поиске
     useEffect(() => {
         const filtered = valeras.filter(valera =>
             valera.name?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -53,7 +63,7 @@ const ValeraList = () => {
 
     const handleCreateSuccess = () => {
         setShowCreateForm(false);
-        loadValeras(); // Перезагружаем список
+        loadValeras();
     };
 
     if (loading) return <div className="loading">Загрузка...</div>;
@@ -62,13 +72,15 @@ const ValeraList = () => {
     return (
         <div className="valera-list-container">
             <div className="header">
-                <h1>Наши Валеры</h1>
-                <button 
-                    className="create-button"
-                    onClick={() => setShowCreateForm(true)}
-                >
-                    + Создать Валеру
-                </button>
+                <h1>{adminView ? 'Все Валеры (Админ)' : 'Мои Валеры'}</h1>
+                {!adminView && (
+                    <button 
+                        className="create-button"
+                        onClick={() => setShowCreateForm(true)}
+                    >
+                        + Создать Валеру
+                    </button>
+                )}
             </div>
 
             <div className="search-bar">
@@ -95,6 +107,11 @@ const ValeraList = () => {
                         onClick={() => handleValeraClick(valera.id)}
                     >
                         <h3>{valera.name}</h3>
+                        {adminView && valera.userName && (
+                            <div className="owner-badge">
+                                Владелец: {valera.userName}
+                            </div>
+                        )}
                         <div className="stats-preview">
                             <div className="stat">
                                 <span>❤️ Здоровье:</span>
@@ -135,7 +152,7 @@ const ValeraList = () => {
 
             {filteredValeras.length === 0 && (
                 <div className="no-results">
-                    Валеры с таким именем не найдены
+                    {adminView ? 'Нет созданных Валер' : 'У вас пока нет Валер. Создайте первого!'}
                 </div>
             )}
         </div>

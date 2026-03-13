@@ -15,7 +15,7 @@ namespace lab1.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder); // ВАЖНО: это должно быть ПЕРВЫМ!
+            base.OnModelCreating(modelBuilder);
 
             // Настройка связи между Valera и User
             modelBuilder.Entity<Valera>()

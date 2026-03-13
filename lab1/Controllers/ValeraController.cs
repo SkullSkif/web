@@ -8,7 +8,7 @@ namespace lab1.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize] // Все методы требуют авторизации
+    [Authorize] // Все методы требуют авторизации, кроме регистрации и входа
     public class ValeraController : ControllerBase
     {
         private readonly IValeraService _valeraService;
@@ -29,7 +29,7 @@ namespace lab1.Controllers
             return User.IsInRole("Admin");
         }
 
-        // Для администратора - все Валеры
+        // GET: api/valera - Только для администратора
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<IEnumerable<ValeraDto>>> GetAllValeras()
@@ -38,7 +38,7 @@ namespace lab1.Controllers
             return Ok(valeras);
         }
 
-        // Для обычного пользователя - только свои Валеры
+        // GET: api/valera/my - Для обычного пользователя (только свои)
         [HttpGet("my")]
         public async Task<ActionResult<IEnumerable<ValeraDto>>> GetMyValeras()
         {
@@ -47,6 +47,7 @@ namespace lab1.Controllers
             return Ok(valeras);
         }
 
+        // GET: api/valera/5 - Доступ с проверкой прав
         [HttpGet("{id}")]
         public async Task<ActionResult<ValeraDto>> GetValeraById(int id)
         {
@@ -60,6 +61,7 @@ namespace lab1.Controllers
             return Ok(valera);
         }
 
+        // POST: api/valera - Создание (доступно всем авторизованным)
         [HttpPost]
         public async Task<ActionResult<ValeraDto>> CreateValera([FromBody] CreateValeraDto createDto)
         {
@@ -72,6 +74,7 @@ namespace lab1.Controllers
             return CreatedAtAction(nameof(GetValeraById), new { id = valera.Id }, valera);
         }
 
+        // PUT: api/valera/5 - Обновление с проверкой прав
         [HttpPut("{id}")]
         public async Task<ActionResult<ValeraDto>> UpdateValera(int id, [FromBody] UpdateValeraDto updateDto)
         {
@@ -88,6 +91,7 @@ namespace lab1.Controllers
             return Ok(valera);
         }
 
+        // DELETE: api/valera/5 - Удаление с проверкой прав
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteValera(int id)
         {
@@ -101,6 +105,7 @@ namespace lab1.Controllers
             return NoContent();
         }
 
+        // POST: api/valera/5/action/work - Действие с проверкой прав
         [HttpPost("{id}/action/{action}")]
         public async Task<ActionResult<ActionResultDto>> PerformAction(int id, string action)
         {
@@ -118,6 +123,7 @@ namespace lab1.Controllers
             return Ok(result);
         }
 
+        // POST: api/valera/5/reset - Сброс с проверкой прав
         [HttpPost("{id}/reset")]
         public async Task<ActionResult<ValeraDto>> ResetValera(int id)
         {

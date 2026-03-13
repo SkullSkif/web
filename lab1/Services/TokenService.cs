@@ -15,18 +15,10 @@ namespace lab1.Services
         {
             _configuration = configuration;
             
-            // Берем ключ из конфигурации или используем запасной
+            // Ключ должен быть минимум 64 символа для HmacSha512
             var signingKey = _configuration["JWT:SigningKey"] ?? 
-                "super-secret-key-for-valera-project-2024-change-this-make-it-longer-please";
+                "super-secret-key-for-valera-project-that-is-at-least-64-characters-long-123456";
             
-            // Убеждаемся, что ключ достаточно длинный (минимум 64 символа для HmacSha512)
-            if (signingKey.Length < 64)
-            {
-                // Дополняем ключ до нужной длины
-                signingKey = signingKey.PadRight(64, 'x');
-            }
-            
-            Console.WriteLine($"Длина ключа: {signingKey.Length} символов");
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
         }
 
@@ -40,7 +32,6 @@ namespace lab1.Services
                 new Claim(ClaimTypes.Role, role)
             };
 
-            // Используем HmacSha256 вместо HmacSha512 (требует меньше бит)
             var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256Signature);
 
             var tokenDescriptor = new SecurityTokenDescriptor

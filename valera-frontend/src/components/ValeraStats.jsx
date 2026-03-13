@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react'; // 👈 Добавлен useCallback
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import valeraApi from '../api/valeraApi';
 import ActionButton from './ActionButton';
 import './ValeraStats.css';
@@ -7,84 +8,72 @@ import './ValeraStats.css';
 const ValeraStats = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    
+    const { user, isAdmin } = useAuth();
+    
     const [valera, setValera] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [actionMessage, setActionMessage] = useState(null);
 
-    const loadValera = async () => {
+    const loadValera = useCallback(async () => {
         try {
             setLoading(true);
             const data = await valeraApi.getById(Number(id));
             setValera(data);
             setError(null);
         } catch (err) {
-            setError('Ошибка при загрузке данных Валеры');
-            console.error(err);
+            console.error('Ошибка при загрузке:', err);
+            if (err.response?.status === 403) {
+                setError('У вас нет прав для просмотра этого Валеры');
+            } else if (err.response?.status === 401) {
+                setError('Необходимо авторизоваться');
+            } else {
+                setError('Ошибка при загрузке данных Валеры');
+            }
         } finally {
             setLoading(false);
         }
-    };
+    }, [id]);
 
     useEffect(() => {
         loadValera();
-    }, [id]);
+    }, [loadValera]);
 
-const handleAction = async (action) => {
-    if (!valera) {
-        console.log('Нет данных о Валере');
-        return;
-    }
+    const handleAction = async (action) => {
+        if (!valera) return;
 
-    console.log(`🎮 Нажата кнопка: ${action} для Валеры ID: ${valera.id}`);
-    
-    try {
-        setActionMessage('Выполняется действие...');
-        console.log('Отправляем запрос...');
-        
-        const result = await valeraApi.performAction(valera.id, action);
-        
-        console.log('Запрос выполнен успешно!');
-        console.log('Результат:', result);
-        
-        if (result && result.valera) {
-            console.log('Обновляем данные Валеры:', result.valera);
-            setValera(result.valera);
-            setActionMessage(result.message || 'Действие выполнено');
-        } else {
-            console.warn('В ответе нет данных Валеры:', result);
-            // Если нет данных в ответе, загружаем заново
-            await loadValera();
-            setActionMessage('Действие выполнено');
+        if (!isAdmin && valera.userId !== user?.id) {
+            setActionMessage('У вас нет прав для действий с этим Валерой');
+            return;
         }
-    } catch (err) {
-        console.error('❌ Ошибка в handleAction:', err);
-        
-        let errorMessage = 'Ошибка при выполнении действия';
-        if (err.response) {
-            if (err.response.status === 404) {
-                errorMessage = 'Валера не найден';
-            } else if (err.response.status === 500) {
-                errorMessage = 'Ошибка на сервере';
-            } else {
-                errorMessage = err.response.data?.message || `Ошибка ${err.response.status}`;
+
+        try {
+            const result = await valeraApi.performAction(valera.id, action);
+            setActionMessage(result.message);
+            if (result.valera) {
+                setValera(result.valera);
             }
-        } else if (err.request) {
-            errorMessage = 'Сервер не отвечает. Проверьте соединение.';
-        } else {
-            errorMessage = err.message;
+        } catch (err) {
+            let errorMessage = 'Ошибка при выполнении действия';
+            if (err.response?.status === 403) {
+                errorMessage = 'У вас нет прав для этого действия';
+            } else if (err.response?.status === 401) {
+                errorMessage = 'Необходимо авторизоваться';
+            } else if (err.response?.data?.message) {
+                errorMessage = err.response.data.message;
+            }
+            setActionMessage(errorMessage);
         }
-        
-        setActionMessage(`❌ ${errorMessage}`);
-        
-        // Пробуем перезагрузить данные
-        console.log('Пробуем перезагрузить данные...');
-        await loadValera();
-    }
-};
+    };
 
     const handleReset = async () => {
         if (!valera) return;
+        
+        if (!isAdmin && valera.userId !== user?.id) {
+            setActionMessage('У вас нет прав для сброса этого Валеры');
+            return;
+        }
         
         try {
             const updatedValera = await valeraApi.reset(valera.id);
@@ -98,6 +87,11 @@ const handleAction = async (action) => {
 
     const handleDelete = async () => {
         if (!valera) return;
+        
+        if (!isAdmin && valera.userId !== user?.id) {
+            setActionMessage('У вас нет прав для удаления этого Валеры');
+            return;
+        }
         
         if (window.confirm(`Вы уверены, что хотите удалить Валеру?`)) {
             try {
@@ -114,11 +108,9 @@ const handleAction = async (action) => {
     if (error) return <div className="error">{error}</div>;
     if (!valera) return <div className="error">Валера не найден</div>;
 
-    // Проверка доступности действий
     const canWork = valera.mana < 50 && valera.fatigue < 10;
-
-    // Преобразование жизнерадостности для прогресс-бара
     const joyPercentage = ((valera.joy + 10) / 20) * 100;
+    const canEdit = isAdmin || valera.userId === user?.id;
 
     return (
         <div className="valera-stats-container">
@@ -127,19 +119,32 @@ const handleAction = async (action) => {
             </button>
 
             <div className="stats-header">
-                <h1>Валера #{valera.id}</h1>
+                <h1>
+                    Валера #{valera.id}
+                    {valera.userName && <span className="owner-label"> (владелец: {valera.userName})</span>}
+                </h1>
                 <div className="header-actions">
-                    <button className="reset-button" onClick={handleReset}>
-                        Сбросить
-                    </button>
-                    <button className="delete-button" onClick={handleDelete}>
-                        Удалить
-                    </button>
+                    {canEdit && (
+                        <>
+                            <button className="reset-button" onClick={handleReset}>
+                                Сбросить
+                            </button>
+                            <button className="delete-button" onClick={handleDelete}>
+                                Удалить
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
 
+            {!canEdit && (
+                <div className="warning-message">
+                    ⚠️ У вас только просмотр этого Валеры (владелец: {valera.userName})
+                </div>
+            )}
+
             {actionMessage && (
-                <div className="action-message">
+                <div className={`action-message ${actionMessage.includes('Ошибка') ? 'error' : ''}`}>
                     {actionMessage}
                 </div>
             )}
@@ -217,46 +222,58 @@ const handleAction = async (action) => {
             <div className="actions-grid">
                 <ActionButton
                     onClick={() => handleAction('work')}
-                    disabled={!canWork}
+                    disabled={!canWork || !canEdit}
                     icon="💼"
                     label="Пойти на работу"
-                    description={!canWork ? "Нужно меньше алкоголя и усталости" : ""}
+                    description={!canEdit ? "Нет прав" : (!canWork ? "Нужно меньше алкоголя и усталости" : "")}
                 />
                 
                 <ActionButton
                     onClick={() => handleAction('grass')}
+                    disabled={!canEdit}
                     icon="🌿"
                     label="Созерцать природу"
+                    description={!canEdit ? "Нет прав" : ""}
                 />
                 
                 <ActionButton
                     onClick={() => handleAction('drinkandwatch')}
+                    disabled={!canEdit}
                     icon="🍷"
                     label="Пить вино и смотреть сериал"
+                    description={!canEdit ? "Нет прав" : ""}
                 />
                 
                 <ActionButton
                     onClick={() => handleAction('bar')}
+                    disabled={!canEdit}
                     icon="🍻"
                     label="Сходить в бар"
+                    description={!canEdit ? "Нет прав" : ""}
                 />
                 
                 <ActionButton
                     onClick={() => handleAction('marg')}
+                    disabled={!canEdit}
                     icon="👥"
                     label="Выпить с маргиналами"
+                    description={!canEdit ? "Нет прав" : ""}
                 />
                 
                 <ActionButton
                     onClick={() => handleAction('sing')}
+                    disabled={!canEdit}
                     icon="🎤"
                     label="Петь в метро"
+                    description={!canEdit ? "Нет прав" : ""}
                 />
                 
                 <ActionButton
                     onClick={() => handleAction('sleep')}
+                    disabled={!canEdit}
                     icon="😴"
                     label="Спать"
+                    description={!canEdit ? "Нет прав" : ""}
                 />
             </div>
         </div>

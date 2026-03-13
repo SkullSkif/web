@@ -45,7 +45,7 @@ namespace lab1.DTOs
     public class ActionResultDto
     {
         public bool Success { get; set; }
-        public string? Message { get; set; }  
-        public ValeraDto? Valera { get; set; } 
+        public string? Message { get; set; }
+        public ValeraDto? Valera { get; set; }
     }
 }

@@ -16,5 +16,17 @@
         <member name="M:lab1.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
+        <member name="T:lab1.Migrations.AddIdentityAndRelations">
+            <inheritdoc />
+        </member>
+        <member name="M:lab1.Migrations.AddIdentityAndRelations.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:lab1.Migrations.AddIdentityAndRelations.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:lab1.Migrations.AddIdentityAndRelations.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
     </members>
 </doc>
