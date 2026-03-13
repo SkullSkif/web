@@ -16,52 +16,68 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [token, setToken] = useState(localStorage.getItem('token'));
 
-    useEffect(() => {
-        if (token) {
-            // Декодируем токен (простой парсинг)
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1]));
-                setUser({
-                    id: payload.nameid,
-                    email: payload.email,
-                    username: payload.name,
-                    role: payload.role
-                });
-            } catch (e) {
-                console.error('Ошибка при декодировании токена', e);
-                logout();
-            }
-        }
-        setLoading(false);
-    }, [token]);
-
-    const login = async (email, password) => {
+useEffect(() => {
+    if (token) {
         try {
-            const response = await axios.post('http://localhost:5194/api/Auth/login', {
-                email,
-                password
-            });
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const payload = JSON.parse(window.atob(base64));
             
-            const { token, email: userEmail, username, role, userId } = response.data;
+            console.log('🔑 Декодированный токен:', payload);
             
-            localStorage.setItem('token', token);
-            setToken(token);
-            setUser({
-                id: userId,
-                email: userEmail,
-                username,
-                role
-            });
-            
-            return { success: true };
-        } catch (error) {
-            console.error('Ошибка входа:', error);
-            return { 
-                success: false, 
-                message: error.response?.data?.message || 'Ошибка при входе' 
+            const userData = {
+                id: Number(payload.nameid), 
+                email: payload.email,
+                username: payload.name,
+                role: payload.role
             };
+            
+            console.log('👤 Установлен пользователь из токена:', userData);
+            setUser(userData);
+        } catch (e) {
+            console.error('Ошибка при декодировании токена', e);
+            logout();
         }
-    };
+    }
+    setLoading(false);
+}, [token]);
+
+const login = async (email, password) => {
+    try {
+        console.log('Попытка входа:', email);
+        const response = await axios.post('http://localhost:5194/api/Auth/login', {
+            email,
+            password
+        });
+        
+        console.log('Ответ от сервера:', response.data);
+        
+        const { token, email: userEmail, username, role, userId } = response.data;
+        
+        // Сохраняем токен
+        localStorage.setItem('token', token);
+        
+        const userData = {
+            id: userId,
+            email: userEmail,
+            username,
+            role
+        };
+        
+        console.log('👤 Сохраняем пользователя:', userData);
+        
+        setToken(token);
+        setUser(userData);
+        
+        return { success: true };
+    } catch (error) {
+        console.error('Ошибка входа:', error);
+        return { 
+            success: false, 
+            message: error.response?.data?.message || 'Ошибка при входе' 
+        };
+    }
+};
 
     const register = async (email, password, username) => {
         try {

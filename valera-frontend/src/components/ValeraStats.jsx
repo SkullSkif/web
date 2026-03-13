@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'; // 👈 Добавлен useCallback
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import valeraApi from '../api/valeraApi';
@@ -20,6 +20,11 @@ const ValeraStats = () => {
         try {
             setLoading(true);
             const data = await valeraApi.getById(Number(id));
+            console.log('📦 Загружен Валера:', data);
+            console.log('👤 Владелец Валеры (UserId):', data.userId);
+            console.log('👤 Текущий пользователь (id):', user?.id);
+            console.log('🔑 Совпадают?', Number(data.userId) === Number(user?.id));
+            
             setValera(data);
             setError(null);
         } catch (err) {
@@ -34,75 +39,83 @@ const ValeraStats = () => {
         } finally {
             setLoading(false);
         }
-    }, [id]);
+    }, [id, user?.id]);
 
     useEffect(() => {
         loadValera();
     }, [loadValera]);
 
-    const handleAction = async (action) => {
-        if (!valera) return;
 
-        if (!isAdmin && valera.userId !== user?.id) {
-            setActionMessage('У вас нет прав для действий с этим Валерой');
-            return;
-        }
+const handleAction = async (action) => {
+    if (!valera) return;
 
-        try {
-            const result = await valeraApi.performAction(valera.id, action);
-            setActionMessage(result.message);
-            if (result.valera) {
-                setValera(result.valera);
-            }
-        } catch (err) {
-            let errorMessage = 'Ошибка при выполнении действия';
-            if (err.response?.status === 403) {
-                errorMessage = 'У вас нет прав для этого действия';
-            } else if (err.response?.status === 401) {
-                errorMessage = 'Необходимо авторизоваться';
-            } else if (err.response?.data?.message) {
-                errorMessage = err.response.data.message;
-            }
-            setActionMessage(errorMessage);
-        }
-    };
+    // Проверка прав перед действием - используем Number()
+    if (!isAdmin && Number(valera.userId) !== Number(user?.id)) {
+        setActionMessage('У вас нет прав для действий с этим Валерой');
+        return;
+    }
 
-    const handleReset = async () => {
-        if (!valera) return;
+    try {
+        console.log(`Выполняю действие: ${action} для Валеры ${valera.id}`);
+        const result = await valeraApi.performAction(valera.id, action);
+        console.log('Результат действия:', result);
         
-        if (!isAdmin && valera.userId !== user?.id) {
-            setActionMessage('У вас нет прав для сброса этого Валеры');
-            return;
+        setActionMessage(result.message);
+        if (result.valera) {
+            setValera(result.valera);
         }
-        
+    } catch (err) {
+        console.error('Детали ошибки:', err);
+        let errorMessage = 'Ошибка при выполнении действия';
+        if (err.response?.status === 403) {
+            errorMessage = 'У вас нет прав для этого действия';
+        } else if (err.response?.status === 401) {
+            errorMessage = 'Необходимо авторизоваться';
+        } else if (err.response?.data?.message) {
+            errorMessage = err.response.data.message;
+        }
+        setActionMessage(errorMessage);
+    }
+};
+
+const handleReset = async () => {
+    if (!valera) return;
+    
+    // Проверка прав перед сбросом - используем Number()
+    if (!isAdmin && Number(valera.userId) !== Number(user?.id)) {
+        setActionMessage('У вас нет прав для сброса этого Валеры');
+        return;
+    }
+    
+    try {
+        const updatedValera = await valeraApi.reset(valera.id);
+        setValera(updatedValera);
+        setActionMessage('Параметры сброшены');
+    } catch (err) {
+        setActionMessage('Ошибка при сбросе параметров');
+        console.error(err);
+    }
+};
+
+const handleDelete = async () => {
+    if (!valera) return;
+    
+    // Проверка прав перед удалением - используем Number()
+    if (!isAdmin && Number(valera.userId) !== Number(user?.id)) {
+        setActionMessage('У вас нет прав для удаления этого Валеры');
+        return;
+    }
+    
+    if (window.confirm(`Вы уверены, что хотите удалить Валеру?`)) {
         try {
-            const updatedValera = await valeraApi.reset(valera.id);
-            setValera(updatedValera);
-            setActionMessage('Параметры сброшены');
+            await valeraApi.delete(valera.id);
+            navigate('/');
         } catch (err) {
-            setActionMessage('Ошибка при сбросе параметров');
+            setActionMessage('Ошибка при удалении Валеры');
             console.error(err);
         }
-    };
-
-    const handleDelete = async () => {
-        if (!valera) return;
-        
-        if (!isAdmin && valera.userId !== user?.id) {
-            setActionMessage('У вас нет прав для удаления этого Валеры');
-            return;
-        }
-        
-        if (window.confirm(`Вы уверены, что хотите удалить Валеру?`)) {
-            try {
-                await valeraApi.delete(valera.id);
-                navigate('/');
-            } catch (err) {
-                setActionMessage('Ошибка при удалении Валеры');
-                console.error(err);
-            }
-        }
-    };
+    }
+};
 
     if (loading) return <div className="loading">Загрузка...</div>;
     if (error) return <div className="error">{error}</div>;
@@ -110,7 +123,14 @@ const ValeraStats = () => {
 
     const canWork = valera.mana < 50 && valera.fatigue < 10;
     const joyPercentage = ((valera.joy + 10) / 20) * 100;
-    const canEdit = isAdmin || valera.userId === user?.id;
+const canEdit = isAdmin || Number(valera.userId) === Number(user?.id);
+
+console.log('📊 Проверка прав:', {
+    isAdmin,
+    valeraUserId: valera.userId,
+    currentUserId: user?.id,
+    canEdit
+});
 
     return (
         <div className="valera-stats-container">

@@ -18,11 +18,20 @@ namespace lab1.Controllers
             _valeraService = valeraService;
         }
 
-        private int GetCurrentUserId()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return int.TryParse(userIdClaim, out int userId) ? userId : 0;
-        }
+private int GetCurrentUserId()
+{
+    var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    Console.WriteLine($"GetCurrentUserId - Claim found: {userIdClaim}");
+    
+    if (int.TryParse(userIdClaim, out int userId))
+    {
+        Console.WriteLine($"GetCurrentUserId - Parsed userId: {userId}");
+        return userId;
+    }
+    
+    Console.WriteLine("GetCurrentUserId - Failed to parse userId");
+    return 0;
+}
 
         private bool IsAdmin()
         {
@@ -62,17 +71,24 @@ namespace lab1.Controllers
         }
 
         // POST: api/valera - Создание (доступно всем авторизованным)
-        [HttpPost]
-        public async Task<ActionResult<ValeraDto>> CreateValera([FromBody] CreateValeraDto createDto)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+[HttpPost]
+public async Task<ActionResult<ValeraDto>> CreateValera([FromBody] CreateValeraDto createDto)
+{
+    if (!ModelState.IsValid)
+        return BadRequest(ModelState);
 
-            var userId = GetCurrentUserId();
-            var valera = await _valeraService.CreateValeraAsync(createDto, userId);
-            
-            return CreatedAtAction(nameof(GetValeraById), new { id = valera.Id }, valera);
-        }
+    var userId = GetCurrentUserId();
+    Console.WriteLine($"CreateValera - UserId из токена: {userId}");
+    
+    if (userId == 0)
+    {
+        return Unauthorized("Не удалось определить пользователя");
+    }
+
+    var valera = await _valeraService.CreateValeraAsync(createDto, userId);
+    
+    return CreatedAtAction(nameof(GetValeraById), new { id = valera.Id }, valera);
+}
 
         // PUT: api/valera/5 - Обновление с проверкой прав
         [HttpPut("{id}")]
@@ -106,22 +122,22 @@ namespace lab1.Controllers
         }
 
         // POST: api/valera/5/action/work - Действие с проверкой прав
-        [HttpPost("{id}/action/{action}")]
-        public async Task<ActionResult<ActionResultDto>> PerformAction(int id, string action)
-        {
-            var userId = GetCurrentUserId();
-            var isAdmin = IsAdmin();
-            
-            var result = await _valeraService.PerformActionAsync(id, action, userId, isAdmin);
-            if (result.Valera == null)
-            {
-                if (result.Message.Contains("не найден"))
-                    return NotFound(result);
-                return Forbid();
-            }
+[HttpPost("{id}/action/{action}")]
+public async Task<ActionResult<ActionResultDto>> PerformAction(int id, string action)
+{
+    var userId = GetCurrentUserId();
+    var isAdmin = IsAdmin();
+    
+    var result = await _valeraService.PerformActionAsync(id, action, userId, isAdmin);
+    if (result.Valera == null)
+    {
+        if (result.Message.Contains("не найден"))
+            return NotFound(result);
+        return Forbid();
+    }
 
-            return Ok(result);
-        }
+    return Ok(result);
+}
 
         // POST: api/valera/5/reset - Сброс с проверкой прав
         [HttpPost("{id}/reset")]

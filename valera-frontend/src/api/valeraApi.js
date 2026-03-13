@@ -47,10 +47,17 @@ const valeraApi = {
         return response.data;
     },
 
-    getById: async (id) => {
+getById: async (id) => {
+    try {
+        console.log(`📥 Запрос Валеры с ID ${id}...`);
         const response = await apiClient.get(`/Valera/${id}`);
+        console.log('📥 Ответ getById:', response.data);
         return response.data;
-    },
+    } catch (error) {
+        console.error(`Ошибка в getById для ${id}:`, error);
+        throw error;
+    }
+},
 
     create: async (data) => {
         const response = await apiClient.post('/Valera', data);

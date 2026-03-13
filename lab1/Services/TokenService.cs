@@ -22,15 +22,15 @@ namespace lab1.Services
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
         }
 
-        public string CreateToken(User user, string role)
-        {
-            var claims = new List<Claim>
-            {
-                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? ""),
-                new Claim(JwtRegisteredClaimNames.Name, user.UserName ?? ""),
-                new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString()),
-                new Claim(ClaimTypes.Role, role)
-            };
+public string CreateToken(User user, string role)
+{
+    var claims = new List<Claim>
+    {
+        new Claim(JwtRegisteredClaimNames.Email, user.Email ?? ""),
+        new Claim(JwtRegisteredClaimNames.Name, user.UserName ?? ""),
+        new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString()),
+        new Claim(ClaimTypes.Role, role)
+    };
 
             var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256Signature);
 
